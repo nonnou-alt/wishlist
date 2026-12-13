@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wishlist partagée</title>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Tomorrow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --d-ink: #111111;
+  --d-paper: #FFFFFF;
+  --d-grey: #6E6E6E;
+  --d-accent: #E8502A;
+  --d-error: #FFF0BE;
+  --d-stroke: 2px;
+  --d-box-stroke: 2px;
+  --d-frame-t: 3.5px;
+  --d-frame-gap: 6px;
+  --d-frame-r: 18px;
+  --d-font: 'Tomorrow', system-ui, sans-serif;
+  --d-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+  --d-ink: #F0F0EE;
+  --d-paper: #121212;
+  --d-grey: #9C9C9A;
+}
+
+.d-xs {
+  --d-frame-t: 3.5px;
+  --d-frame-gap: 4px;
+  --d-frame-r: 15px;
+  --d-box-stroke: 1.5px;
+}
+
+.d-s {
+  --d-frame-t: 3.5px;
+  --d-frame-gap: 6px;
+  --d-frame-r: 18px;
+  --d-box-stroke: 2px;
+}
+
+.d-m {
+  --d-frame-t: 4px;
+  --d-frame-gap: 6px;
+  --d-frame-r: 20px;
+  --d-box-stroke: 2px;
+}
+
+.d-l {
+  --d-frame-t: 4px;
+  --d-frame-gap: 7px;
+  --d-frame-r: 22px;
+  --d-box-stroke: 2px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  font: 16px/1.6 var(--d-font);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.d-frame {
+  border: var(--d-frame-t) solid var(--d-ink);
+  border-radius: var(--d-frame-r);
+  box-shadow:
+    inset 0 0 0 var(--d-frame-gap) var(--d-paper),
+    inset 0 0 0 calc(var(--d-frame-gap) + var(--d-frame-t)) var(--d-ink);
+  --x: calc(var(--d-frame-gap) + var(--d-frame-t));
+  padding: calc(50px + var(--x)) calc(36px + var(--x)) calc(46px + var(--x));
+  background: var(--d-paper);
+}
+
+.d-box {
+  border: var(--d-box-stroke) solid var(--d-ink);
+  border-radius: 6px;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--d-paper),
+    inset 0 0 0 calc(1px + var(--d-box-stroke)) var(--d-ink);
+  padding: calc(10px + 1px + var(--d-box-stroke)) calc(12px + 1px + var(--d-box-stroke));
+  font-family: var(--d-font);
+}
+
+.d-error {
+  border: var(--d-box-stroke) solid var(--d-ink);
+  border-radius: 6px;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  box-shadow:
+    inset 0 0 0 3px var(--d-error),
+    inset 0 0 0 calc(3px + var(--d-box-stroke)) var(--d-ink);
+  padding: calc(15px + var(--d-box-stroke)) calc(17px + var(--d-box-stroke));
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.d-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 500 15px/1.2 var(--d-font);
+  letter-spacing: 0.04em;
+  text-align: center;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  cursor: pointer;
+}
+
+.d-btn:disabled {
+  color: var(--d-grey);
+  border-color: var(--d-grey);
+  box-shadow:
+    inset 0 0 0 1px var(--d-paper),
+    inset 0 0 0 calc(1px + var(--d-box-stroke)) var(--d-grey);
+  cursor: default;
+}
+
+.d-btn.is-active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.d-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  border: 1.5px solid var(--d-ink);
+  border-radius: 4px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.d-sep {
+  border: 0;
+  border-top: var(--d-stroke) solid var(--d-ink);
+  margin: 24px 0;
+}
+
+.d-badge {
+  display: inline-block;
+  border: 1.5px solid var(--d-ink);
+  border-radius: 3px;
+  padding: 3px 9px;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--d-ink);
+  background: var(--d-paper);
+}
+
+.d-badge-editorial {
+  border-color: var(--d-accent);
+  color: var(--d-accent);
+  font-weight: 600;
+}
+
+.d-meta {
+  font-size: 13px;
+  color: var(--d-grey);
+  text-transform: lowercase;
+  letter-spacing: 0;
+}
+
+.d-h1 {
+  margin: 0;
+  font-size: 45px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.d-h2 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 40px 0 14px;
+}
+
+a {
+  color: var(--d-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+code, pre, .d-mono {
+  font-family: var(--d-mono);
+  font-size: 13px;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="url"],
+input[type="number"],
+textarea,
+select {
+  font: 15px/1.4 var(--d-font);
+  color: var(--d-ink);
+  background: var(--d-paper);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--d-ink);
+  outline-offset: 3px;
+}
+
+/* Select personnalisé avec flèche Diplē */
+.d-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.d-select-wrap select {
+  appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.d-select-wrap svg {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+
+/* Case à cocher Diplē (22px, cochée = croix) */
+.d-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.d-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.d-check .d-check-svg {
+  flex: none;
+  color: var(--d-ink);
+}
+
+.d-check .d-check-x {
+  opacity: 0;
+}
+
+.d-check input:checked + .d-check-svg .d-check-x {
+  opacity: 1;
+}
+
+.d-check input:focus-visible + .d-check-svg {
+  outline: 2px solid var(--d-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Interrupteur Diplē (42x24, trait 2px, rayon 3px, curseur 14px rayon 1px) */
+.d-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.d-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.d-switch-track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border: 2px solid var(--d-ink);
+  border-radius: 3px;
+  background: var(--d-paper);
+  flex: none;
+}
+
+.d-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--d-ink);
+  transition: transform 0.2s ease;
+}
+
+.d-switch input:checked + .d-switch-track {
+  background: var(--d-ink);
+}
+
+.d-switch input:checked + .d-switch-track .d-switch-thumb {
+  background: var(--d-paper);
+  transform: translateX(18px);
+}
+
+.d-switch input:focus-visible + .d-switch-track {
+  outline: 2px solid var(--d-ink);
+  outline-offset: 3px;
+}
+
+/* Icône + qui devient × */
+.d-plus-svg {
+  transition: transform 0.35s cubic-bezier(0.6, 0, 0.2, 1);
+  flex: none;
+}
+
+.is-open .d-plus-svg {
+  transform: rotate(45deg);
+}
+
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+
+      .d-frame {
+        padding: calc(40px + var(--x)) calc(28px + var(--x)) calc(38px + var(--x));
+      }
+
+      @media (max-width: 520px) {
+        .d-h1 {
+          font-size: 32px;
+        }
+        .d-frame {
+          padding: calc(28px + var(--x)) calc(18px + var(--x)) calc(28px + var(--x));
+        }
+      }
+
+      .meta-line {
+        margin: 10px 0 28px;
+      }
+
+      .item-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .item-row {
+        padding: 16px 0;
+        border-bottom: 2px solid var(--d-ink);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .item-row:first-child {
+        border-top: 2px solid var(--d-ink);
+      }
+
+      .item-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .item-title {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .providers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 14px;
+      }
+
+      .providers a {
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+      }
+
+      .share-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .footer-note {
+        margin-top: 32px;
+      }
+    </style>
+  </head>
+  <body class="d-s">
+    <div class="wrap">
+      <main class="d-frame" id="root">
+        <div class="share-top">
+          <div>
+            <h1 class="d-h1" id="page-title">Wishlist</h1>
+            <p class="d-meta meta-line" id="page-meta">chargement…</p>
+          </div>
+          <label class="d-switch" style="font-size: 14px;">
+            <input id="theme-switch" type="checkbox" />
+            <span class="d-switch-track"><span class="d-switch-thumb"></span></span>
+            <span>Sombre</span>
+          </label>
+        </div>
+        <div id="content"></div>
+      </main>
+    </div>
+
+    <script>
+      function isbn13To10(isbn) {
+        if (!/^978\d{10}$/.test(isbn)) return null;
+        const core = isbn.slice(3, 12);
+        let sum = 0;
+        for (let i = 0; i < 9; i++) sum += Number(core[i]) * (10 - i);
+        const rem = (11 - (sum % 11)) % 11;
+        return core + (rem === 10 ? 'X' : String(rem));
+      }
+
+      function chasseAuxLivresUrl(isbn) {
+        return `https://www.chasse-aux-livres.fr/prix/${encodeURIComponent(isbn13To10(isbn) || isbn)}`;
+      }
+
+      const BOOK_PROVIDERS = [
+        { name: 'Paris Librairies', build: (isbn) => `https://www.parislibrairies.fr/livre/${isbn}` },
+        { name: 'Gibert', build: (isbn) => `https://www.gibert.com/catalogsearch/result/?q=${encodeURIComponent(isbn)}` },
+        { name: 'Chasse-aux-livres', build: (isbn) => chasseAuxLivresUrl(isbn) },
+        { name: 'Momox', build: (isbn) => `https://www.momox-shop.fr/produits-C0/?fcIsSearch=1&searchparam=${encodeURIComponent(isbn)}` },
+        { name: 'Recyclivre', build: (isbn) => `https://www.recyclivre.com/boutique/recherche?q=${encodeURIComponent(isbn)}` },
+        { name: 'Ammareal', build: (isbn) => `https://www.ammareal.fr/recherche?s=${encodeURIComponent(isbn)}` },
+        {
+          name: 'Amazon',
+          build: (isbn) => {
+            const isbn10 = isbn13To10(isbn);
+            return isbn10 ? `https://www.amazon.fr/dp/${isbn10}` : `https://www.amazon.fr/s?k=${encodeURIComponent(isbn)}`;
+          },
+        },
+      ];
+
+      function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+      }
+
+      function base64UrlToBytes(b64url) {
+        const pad = '='.repeat((4 - (b64url.length % 4)) % 4);
+        const b64 = (b64url + pad).replace(/-/g, '+').replace(/_/g, '/');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function decodeHash(hash) {
+        const bytes = base64UrlToBytes(hash);
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const text = await new Response(stream).text();
+        return JSON.parse(text);
+      }
+
+      async function render() {
+        const titleEl = document.getElementById('page-title');
+        const metaEl = document.getElementById('page-meta');
+        const contentEl = document.getElementById('content');
+        const rawHash = window.location.hash.replace(/^#/, '').trim();
+
+        if (!rawHash) {
+          metaEl.textContent = 'aucune liste dans le lien';
+          contentEl.innerHTML = `<div class="d-error">Ce lien ne contient pas de liste. Demande le lien complet à la personne qui l'a partagé.</div>`;
+          return;
+        }
+
+        try {
+          const data = await decodeHash(rawHash);
+          const listTitle = data.t || 'Wishlist';
+          const items = Array.isArray(data.i) ? data.i : [];
+
+          document.title = listTitle;
+          titleEl.textContent = listTitle;
+          metaEl.textContent = `${items.length} idée(s) · liens sans tracking`;
+
+          if (items.length === 0) {
+            contentEl.innerHTML = `<p class="d-meta">la liste est vide.</p>`;
+            return;
+          }
+
+          contentEl.innerHTML = `
+            <ul class="item-list">
+              ${items
+                .map(([title, price, isbn, url]) => {
+                  const mainUrl = url || (isbn ? `https://www.parislibrairies.fr/livre/${isbn}` : '#');
+                  const priceBadge = price !== null && price !== undefined
+                    ? `<span class="d-badge">${Number(price).toFixed(2)} €</span>`
+                    : '';
+
+                  const providersHtml = isbn
+                    ? `<div class="providers">
+                        ${BOOK_PROVIDERS.map(
+                          (p) => `<a href="${escapeHtml(p.build(isbn))}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.name)}</a>`
+                        ).join('')}
+                      </div>`
+                    : '';
+
+                  return `
+                    <li class="item-row">
+                      <div class="item-head">
+                        <a class="item-title" href="${escapeHtml(mainUrl)}" target="_blank" rel="noopener noreferrer">
+                          ${escapeHtml(title)}
+                        </a>
+                        ${priceBadge}
+                      </div>
+                      ${isbn ? `<span class="d-meta d-mono">isbn ${escapeHtml(isbn)}</span>` : ''}
+                      ${providersHtml}
+                    </li>
+                  `;
+                })
+                .join('')}
+            </ul>
+            <p class="d-meta footer-note">liste décodée localement dans ton navigateur · aucune donnée transmise à un serveur</p>
+          `;
+        } catch (err) {
+          console.error(err);
+          metaEl.textContent = 'lien illisible';
+          contentEl.innerHTML = `<div class="d-error">Impossible de lire cette liste. Le lien a peut-être été coupé lors de l'envoi par SMS.</div>`;
+        }
+      }
+
+      const themeSwitch = document.getElementById('theme-switch');
+      const savedTheme = localStorage.getItem('diple_wishlist_theme') === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      themeSwitch.checked = savedTheme === 'dark';
+      themeSwitch.addEventListener('change', () => {
+        const mode = themeSwitch.checked ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', mode);
+        localStorage.setItem('diple_wishlist_theme', mode);
+      });
+
+      window.addEventListener('hashchange', render);
+      render();
+    </script>
+  </body>
+</html>
